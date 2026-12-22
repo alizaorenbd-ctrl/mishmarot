@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>לוח משמרות</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f8;--card:#fff;--ink:#17233b;--mute:#5d6a82;--line:#cfd8e6;--blue:#1f56c4;--soft:#dbe7ff;--hol:#ffc933;--holink:#3d2a00;--sh:#eadcff;--ok:#127a4a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1626;--card:#1a2438;--ink:#eef2fb;--mute:#a3b0c8;--line:#33415e;--blue:#84aaff;--soft:#253a66;--sh:#3a2d5c;--ok:#5fd39b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1626;--card:#1a2438;--ink:#eef2fb;--mute:#a3b0c8;--line:#33415e;--blue:#84aaff;--soft:#253a66;--sh:#3a2d5c;--ok:#5fd39b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 Rubik,Arial,sans-serif}
+main{max-width:640px;margin:auto;padding:8px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px}
+button{cursor:pointer}
+header{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+h1{font-size:19px;margin:0;flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.grid b{text-align:center;font-size:13px;color:var(--mute)}
+.d{min-height:58px;padding:2px;border-radius:6px;font-size:11px;display:flex;flex-direction:column;align-items:center;overflow:hidden;line-height:1.2}
+.d strong{font-size:14px}
+.d small{color:var(--mute);font-size:11px}
+.d.sh{background:var(--sh)}
+.d.hol{background:var(--hol);color:var(--holink);border-color:#c98a00}
+.d.hol small{color:var(--holink)}
+.d.past{opacity:.6}
+.d.today{border:2px solid var(--blue)}
+.d.sel{outline:3px solid var(--blue);opacity:1}
+.d em{font-style:normal;font-weight:700;font-size:10px;text-align:center;max-height:24px;overflow:hidden}
+.d i{font-style:normal;color:var(--ok);font-weight:500}
+.d.hol i{color:var(--holink)}
+h2{font-size:18px;margin:14px 0 6px}
+.banner{background:var(--hol);color:var(--holink);font-weight:700;font-size:20px;text-align:center;border-radius:10px;padding:8px;margin-bottom:6px}
+.s{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.r span{width:102px;font-weight:700;direction:ltr;text-align:right}
+.r button{flex:1;min-height:44px;border-style:dashed;color:var(--blue)}
+.r button.full{background:var(--soft);border-style:solid;color:var(--ink);font-weight:700}
+.s input{width:100%;font-size:15px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(94vw,420px);padding:12px}
+dialog::backdrop{background:#0008}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.names button{min-height:46px}
+#msg{color:var(--mute);font-size:14px;min-height:20px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;scroll-margin-top:8px}
+.day.today{border:2px solid var(--blue)}.day.sh{background:var(--sh)}
+.day h3{margin:0 0 6px;font-size:15px}.day h3 em{font-style:normal;background:var(--hol);color:var(--holink);border-radius:6px;padding:1px 8px;margin-inline-start:6px;display:inline-block;font-size:16px}
+.day button{width:100%;min-height:44px;margin-bottom:6px;border-style:dashed;color:var(--blue)}.day button.full{background:var(--soft);border-style:solid;color:var(--ink);font-weight:700}.day input{width:100%}
+.d{min-height:84px}.d u{text-decoration:none;font-size:10px;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.d.empty{background:#7dff3a;color:#0d2b00}.d.empty small{color:#0d2b00}
+.d.empty.hol{background:var(--hol);color:var(--holink);box-shadow:inset 0 0 0 4px #39e600}
+.day button.empty{background:#7dff3a;color:#0d2b00;border:2px solid #2fae00;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header><h1>לוח משמרות</h1><button id="prev" aria-label="שבועות קודמים">▶ קודם</button><button id="now">היום</button><button id="next" aria-label="שבועות הבאים">הבא ◀</button></header>
+<div class="r"><label for="jump">קפיצה לתאריך</label><input type="date" id="jump"></div>
+<div id="msg">טוען…</div>
+<div class="grid" id="cal"></div>
+<h2>לילות</h2><div id="list"></div>
+</main>
+<dialog id="pick"><b id="pt"></b><div class="names" id="names"></div><div class="r"><input id="other" placeholder="שם אחר" style="flex:1;min-width:0"><button id="okb" style="flex:0">שיבוץ</button></div><div class="r"><button id="clear">ביטול השיבוץ</button><button id="close">סגירה</button></div></dialog>
+<script>
+const N=['אלון','אמיר','נורית','ארן','סיגל','ורדית','ארז','הדס'];
+const C=['אלון וחיה','אמיר ויעלי','נורית ועופר','ארן ועליזה','סיגל ואלעזר','ורדית ודוד','ארז וחדוה','הדס ואפי'];
+const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const $=id=>document.getElementById(id);
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const add=(d,n)=>new Date(+d+n*864e5);
+const key=d=>d.toISOString().slice(0,10);
+const gm=d=>d.getUTCDate()+'/'+(d.getUTCMonth()+1);
+const n0=new Date(),today=new Date(Date.UTC(n0.getFullYear(),n0.getMonth(),n0.getDate(),12));
+const fe=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',timeZone:'UTC'});
+const fh=new Intl.DateTimeFormat('he-u-ca-hebrew',{month:'long',timeZone:'UTC'});
+const heb=d=>{const p=fe.formatToParts(d);return{m:p.find(x=>x.type=='month').value,d:+p.find(x=>x.type=='day').value}};
+const gem=n=>n==15?'ט״ו':n==16?'ט״ז':(['','י','כ','ל'][n/10|0]+['','א','ב','ג','ד','ה','ו','ז','ח','ט'][n%10]);
+const hd=d=>gem(heb(d).d)+' '+fh.format(d);
+function holiday(d){
+ const {m,d:n}=heb(d),w=d.getUTCDay(),is=(a,b)=>m.startsWith(a)&&n==b,adar=m=='Adar'||m=='Adar II';
+ for(let k=0;k<8;k++){const h=heb(add(d,-k));if(h.m=='Kislev'&&h.d==25)return'חנוכה נר '+(k+1)}
+ if(m.startsWith('Tish')){if(n<3)return'ראש השנה';if((n==3&&w!=6)||(n==4&&w==0))return'צום גדליה';if(n==9)return'ערב יום כיפור';if(n==10)return'יום כיפור';if(n==14)return'ערב סוכות';if(n==15)return'סוכות';if(n>15&&n<21)return'חוה״מ סוכות';if(n==21)return'הושענא רבה';if(n==22)return'שמחת תורה'}
+ if(is('Elul',29))return'ערב ראש השנה';
+ if(is('Tevet',10))return'צום י׳ בטבת';
+ if(is('Shevat',15))return'ט״ו בשבט';
+ if(adar){if((n==13&&w!=6)||(n==11&&w==4))return'תענית אסתר';if(n==14)return'פורים';if(n==15)return'שושן פורים'}
+ if(m=='Nisan'){if(n==14)return'ערב פסח';if(n==15)return'פסח';if(n>15&&n<21)return'חוה״מ פסח';if(n==21)return'שביעי של פסח';if((n==27&&w!=5&&w!=0)||(n==26&&w==4)||(n==28&&w==1))return'יום השואה'}
+ if(m=='Iyar'){const atz=x=>{const h=heb(x),v=x.getUTCDay();return h.m=='Iyar'&&((h.d==5&&v!=5&&v!=6&&v!=1)||((h.d==4||h.d==3)&&v==4)||(h.d==6&&v==2))};if(atz(d))return'יום העצמאות';if(atz(add(d,1)))return'יום הזיכרון';if(n==18)return'ל״ג בעומר';if(n==28)return'יום ירושלים'}
+ if(is('Sivan',5))return'ערב שבועות';if(is('Sivan',6))return'שבועות';
+ if((is('Tam',17)&&w!=6)||(is('Tam',18)&&w==0))return'צום י״ז בתמוז';
+ if((is('Av',9)&&w!=6)||(is('Av',10)&&w==0))return'תשעה באב';
+ return''}
+
+const DB='https://mishmarot-535fe-default-rtdb.europe-west1.firebasedatabase.app/'.replace(/\/+$/,'');
+let data={},start,cur,es,ready=false;
+const sunday=d=>add(d,-d.getUTCDay());
+const board=location.hash.slice(1);
+const url=p=>DB+'/boards/'+board+p+'.json';
+function build(){
+ const c=$('cal'),l=$('list');c.textContent='';l.textContent='';
+ 'אבגדהוש'.split('').forEach(x=>c.append(el('b',x+'׳')));
+ for(let i=0;i<42;i++){const d=add(start,i),k=key(d),w=d.getUTCDay(),h=holiday(d);
+  const cls=(w==6?' sh':'')+(k==key(today)?' today':'');
+  const b=el('button',null,'d'+cls+(h?' hol':'')+(d<today?' past':''));b.dataset.k=k;
+  b.append(el('strong',gm(d)),el('small',gem(heb(d).d)));if(h)b.append(el('em',h));b.append(el('i'));
+  b.onclick=()=>{row.hidden=false;row.scrollIntoView({behavior:'smooth'})};c.append(b);
+  const row=el('div',null,'day'+cls);row.id='r'+k;row.hidden=d<today;
+  const t=el('h3',(w==6?'מוצאי שבת':w==5?'ליל שבת':'יום '+DN[w])+' · '+gm(d)+'/'+d.getUTCFullYear()+' · '+hd(d));
+  if(h)t.append(el('em',h));row.append(t);
+  (w==5?['s','t']:['s']).forEach(f=>{const x=el('button');x.dataset.k=k;x.dataset.f=f;x.onclick=()=>open(k,f,w==5,t.firstChild.textContent);row.append(x)});
+  const n=el('input');n.placeholder='הערה';n.maxLength=120;n.dataset.k=k;n.dataset.f='note';n.setAttribute('aria-label','הערה '+gm(d));n.onchange=()=>save(k,'note',n.value.trim());
+  row.append(n);l.append(row)}
+ patch()}
+function patch(){
+ $('list').querySelectorAll('[data-f]').forEach(e=>{const v=(data[e.dataset.k]||{})[e.dataset.f]||'';
+  if(e.tagName=='INPUT'){if(e!==document.activeElement)e.value=v}
+  else{e.textContent=v||(e.dataset.f=='t'?'+ זוג נוסף':'+ להשתבץ ללילה');e.classList.toggle('full',!!v);const o=data[e.dataset.k]||{};e.classList.toggle('empty',ready&&e.dataset.f=='s'&&!o.s&&!o.t&&e.dataset.k>=key(today))}
+  e.disabled=!ready});
+ $('cal').querySelectorAll('button').forEach(b=>{const o=data[b.dataset.k]||{};b.querySelector('i').textContent=[o.s,o.t].filter(Boolean).join(', ');let u=b.querySelector('u');if(!u){u=el('u');b.append(u)}u.textContent=o.note||'';b.classList.toggle('empty',ready&&!o.s&&!o.t&&b.dataset.k>=key(today))})}
+function open(k,f,couple,label){
+ cur={k,f};$('pt').textContent=label;$('other').value='';const g=$('names');g.textContent='';
+ (couple?C:N).forEach(n=>{const b=el('button',n);b.onclick=()=>choose(n);g.append(b)});$('pick').showModal()}
+function choose(v){$('pick').close();save(cur.k,cur.f,v)}
+async function load(){
+ try{const r=await fetch(url(''),{cache:'no-store'});if(!r.ok)throw 0;data=await r.json()||{};ready=true;$('msg').textContent='';patch()}
+ catch(e){$('msg').textContent='אין חיבור ללוח. בדקו אינטרנט ורעננו.'}}
+async function save(k,f,v){
+ $('msg').textContent='שומר…';
+ try{const r=await fetch(url('/'+k),{method:'PATCH',body:JSON.stringify({[f]:v})});if(!r.ok)throw 0;
+  (data[k]=data[k]||{})[f]=v;patch();$('msg').textContent='נשמר ✓'}
+ catch(e){$('msg').textContent='השמירה נכשלה. נסו שוב.'}}
+function go(d){start=add(sunday(d),-14);build();const r=$('r'+key(d));r.hidden=false;r.scrollIntoView()}
+$('prev').onclick=()=>{start=add(start,-21);build()};
+$('next').onclick=()=>{start=add(start,21);build()};
+$('now').onclick=()=>{go(today);scrollTo(0,0)};
+$('jump').onchange=e=>{if(e.target.value)go(new Date(e.target.value+'T12:00:00Z'))};
+$('okb').onclick=()=>{const v=$('other').value.trim();if(v)choose(v)};
+$('clear').onclick=()=>choose('');$('close').onclick=()=>$('pick').close();
+onhashchange=()=>location.reload();
+start=add(sunday(today),-14);build();
+if(!DB.startsWith('https://'))$('msg').textContent='הלוח עדיין לא חובר למסד הנתונים.';
+else if(board.length<20){$('msg').textContent='הקישור חסר. בקשו את הקישור המלא. ';
+ const b=el('button','יצירת לוח חדש (למנהלת בלבד)');b.onclick=()=>{location.hash=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('')};$('msg').append(b)}
+else{load();es=new EventSource(url(''));['put','patch'].forEach(t=>es.addEventListener(t,load));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
+</script>
+</body>
+</html>
