@@ -136,11 +136,11 @@ async function saveDay(k,n,b){
  let ok=true;for(const f in p)ok=await save(k,f,p[f])&&ok;
  if(!Object.keys(p).length){ok=await load();toast(ok?'הכול שמור ✓':'אין חיבור. נסו שוב.',!ok)}
  b.disabled=false}
-// שיבוץ כפול: ראשון עד חמישי בלבד, בלי שבת ומוצאי שבת
+// שיבוץ כפול: ראשון עד מוצאי שבת, בלי ליל שבת
 function double(k){
- const d=new Date(k+'T12:00:00Z');if(d.getUTCDay()>4)return false;
+ const d=new Date(k+'T12:00:00Z');if(d.getUTCDay()==5)return false;
  const who=x=>((data[x]||{}).s||'').trim().split(/ ו(?=\S)/).filter(Boolean),me=who(k);
- return[0,1,2,3,4].map(i=>key(add(sunday(d),i))).some(x=>x!=k&&who(x).some(n=>me.includes(n)))}
+ return[0,1,2,3,4,6].map(i=>key(add(sunday(d),i))).some(x=>x!=k&&who(x).some(n=>me.includes(n)))}
 function patch(){
  $('list').querySelectorAll('[data-f]').forEach(e=>{const v=(data[e.dataset.k]||{})[e.dataset.f]||'';
   if(e.tagName=='INPUT'){if(e!==document.activeElement)e.value=v}
