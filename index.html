@@ -62,11 +62,8 @@ dialog::backdrop{background:#0008}
 #up{position:fixed;inset-inline:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:max-content;margin:auto;min-height:52px;padding:10px 24px;background:#1f56c4;color:#fff;border:2px solid #fff;border-radius:999px;font-weight:700;font-size:18px;box-shadow:0 4px 16px #0006;z-index:8}
 main{padding-bottom:90px}
 .d small{font-size:10.5px;text-align:center;letter-spacing:-.2px}
-.d.dup{background:#ffd3d3;color:#4a0000;box-shadow:inset 0 0 0 3px #d31212}
-.d.dup small{color:#4a0000}
-.d.dup i{background:#d31212;color:#fff;font-weight:700;border-radius:5px;padding:1px 5px}
-.dupmsg{background:#d31212;color:#fff;font-weight:700;border-radius:6px;padding:6px 8px;margin-bottom:6px}
-.day button.dup{background:#ffd3d3;color:#4a0000;border:3px solid #d31212}
+.d.dup i,.day button.dup{color:light-dark(#d00000,#ff8a8a);font-weight:700}
+.d.dup.hol i{color:#c00000}
 </style>
 </head>
 <body>
@@ -126,7 +123,7 @@ function build(){
   b.onclick=()=>mark(k).scrollIntoView({behavior:'smooth',block:'center'});c.append(b);
   const row=el('div',null,'day'+cls);row.id='r'+k;row.hidden=d<today;
   const t=el('h3',(w==6?'מוצאי שבת':w==5?'ליל שבת':'יום '+DN[w])+' · '+gm(d)+'/'+d.getUTCFullYear()+' · '+hd(d));
-  if(h)t.append(el('em',h));const dm=el('div',null,'dupmsg');dm.hidden=true;row.append(t,dm);
+  if(h)t.append(el('em',h));row.append(t);
   (w==5?['s','t']:['s']).forEach(f=>{const x=el('button');x.dataset.k=k;x.dataset.f=f;x.onclick=()=>{mark(k);open(k,f,w==5,t.firstChild.textContent)};row.append(x)});
   const n=el('input');n.placeholder='הערה';n.maxLength=120;n.dataset.k=k;n.dataset.f='note';n.setAttribute('aria-label','הערה '+gm(d));n.onfocus=()=>mark(k);n.onchange=()=>save(k,'note',n.value.trim());
   const sv=el('button','שמירה','savebtn');sv.onclick=()=>saveDay(k,n,sv);row.append(n,sv);l.append(row)}
@@ -139,20 +136,17 @@ async function saveDay(k,n,b){
  let ok=true;for(const f in p)ok=await save(k,f,p[f])&&ok;
  if(!Object.keys(p).length){ok=await load();toast(ok?'הכול שמור ✓':'אין חיבור. נסו שוב.',!ok)}
  b.disabled=false}
-// שיבוץ כפול: ראשון עד מוצאי שבת, בלי ליל שבת
-function doubles(k){
- const d=new Date(k+'T12:00:00Z');if(d.getUTCDay()==5)return[];
- const who=x=>((data[x]||{}).s||'').trim().split(/ ו(?=\S)/).filter(Boolean),wk=[0,1,2,3,4,6].map(i=>key(add(sunday(d),i)));
- return who(k).map(n=>({n,on:wk.filter(x=>who(x).includes(n))})).filter(x=>x.on.length>1)}
+// שיבוץ כפול: ראשון עד חמישי בלבד, בלי שבת ומוצאי שבת
+function double(k){
+ const d=new Date(k+'T12:00:00Z');if(d.getUTCDay()>4)return false;
+ const who=x=>((data[x]||{}).s||'').trim().split(/ ו(?=\S)/).filter(Boolean),me=who(k);
+ return[0,1,2,3,4].map(i=>key(add(sunday(d),i))).some(x=>x!=k&&who(x).some(n=>me.includes(n)))}
 function patch(){
- $('list').querySelectorAll('.day').forEach(r=>{const x=doubles(r.id.slice(1)),m=r.querySelector('.dupmsg');m.hidden=!x.length;
-  m.textContent=x.map(o=>'⚠ שיבוץ כפול השבוע: '+o.n+' ('+o.on.map(q=>gm(new Date(q+'T12:00:00Z'))).join(', ')+')').join(' · ');
-  r.querySelector('[data-f=s]').classList.toggle('dup',!!x.length)});
  $('list').querySelectorAll('[data-f]').forEach(e=>{const v=(data[e.dataset.k]||{})[e.dataset.f]||'';
   if(e.tagName=='INPUT'){if(e!==document.activeElement)e.value=v}
-  else{e.textContent=v||(e.dataset.f=='t'?'+ זוג נוסף':'+ להשתבץ ללילה');e.classList.toggle('full',!!v);const o=data[e.dataset.k]||{};e.classList.toggle('empty',ready&&e.dataset.f=='s'&&!o.s&&!o.t&&e.dataset.k>=key(today))}
+  else{e.textContent=v||(e.dataset.f=='t'?'+ זוג נוסף':'+ להשתבץ ללילה');e.classList.toggle('full',!!v);const o=data[e.dataset.k]||{};e.classList.toggle('dup',e.dataset.f=='s'&&double(e.dataset.k));e.classList.toggle('empty',ready&&e.dataset.f=='s'&&!o.s&&!o.t&&e.dataset.k>=key(today))}
   e.disabled=!ready});
- $('cal').querySelectorAll('button').forEach(b=>{const o=data[b.dataset.k]||{};b.querySelector('i').textContent=[o.s,o.t].filter(Boolean).join(', ');let u=b.querySelector('u');if(!u){u=el('u');b.append(u)}u.textContent=o.note||'';b.classList.toggle('dup',!!doubles(b.dataset.k).length);b.classList.toggle('empty',ready&&!o.s&&!o.t&&b.dataset.k>=key(today))})}
+ $('cal').querySelectorAll('button').forEach(b=>{const o=data[b.dataset.k]||{};b.querySelector('i').textContent=[o.s,o.t].filter(Boolean).join(', ');let u=b.querySelector('u');if(!u){u=el('u');b.append(u)}u.textContent=o.note||'';b.classList.toggle('dup',double(b.dataset.k));b.classList.toggle('empty',ready&&!o.s&&!o.t&&b.dataset.k>=key(today))})}
 function open(k,f,couple,label){
  cur={k,f};$('pt').textContent=label;$('other').value='';const g=$('names');g.textContent='';
  (couple?C:N).forEach(n=>{const b=el('button',n);b.onclick=()=>choose(n);g.append(b)});$('pick').showModal()}
